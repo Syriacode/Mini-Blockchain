@@ -229,6 +229,8 @@ New words for this phase:
 
 ### Optional (after the plan, only when a real job description asks for it)
 
+> **Nov 28:** the **On-chain investigation kit** (last rows) is the first optional project to bring forward if blockchain analyst / investigations roles keep appearing: it fills the two gaps in Inca Digital's Blockchain Analyst posting (proven OSINT investigations, web scraping) and reuses the JSON-RPC and SQL skills already on the map. New words: **OSINT** (open-source intelligence: finding and verifying facts from public sources), **attribution** (linking an address to a real-world person or service, with a stated confidence), **peel chain** (a laundering pattern that sends small amounts off a large balance, hop by hop), **mixer** (a service that pools funds to break the on-chain link).
+
 | Status | Project | Lang | Concept | Repo |
 |---|---|---|---|---|
 | ⬜ | Reranking for CourseMate: rerank the top 20 hybrid candidates with a small cross-encoder or the local LLM, and prove it with the Nov 12 retrieval eval (recall@k, MRR) and latency | Python | reranking, quality vs. latency | |
@@ -246,7 +248,7 @@ New words for this phase:
 | ⬜ | Transaction signer service | Go | key management, custody | |
 | ⬜ | Multi-brand stablecoin factory | Solidity | CREATE2, minimal proxies | |
 | ⬜ | Rust Merkle crate (after the Phase 5 Solana project) | Rust | Rust ownership | |
-| ⬜ | Fund-flow tracer | Python | blockchain forensics | |
+| ⬜ | **On-chain investigation kit + case report** (expanded Nov 28 for blockchain analyst / investigations roles such as Inca Digital, TRM Labs, Chainalysis, Elliptic): **Part A — trace:** pick one well-documented public exploit or scam; pull its ERC-20 transfers and native transfers with `eth_getLogs` (reuse the Go/TypeScript JSON-RPC skills) into Postgres; build a fund-flow graph in Python (networkx), follow funds through DEX swaps and a bridge, and flag peel chains, mixers and exchange deposit addresses. **Part B — attribute and report:** add labels from public sources (ENS names, block-explorer labels, the project's own post-mortem), write a small, polite web scraper for one public label source (respects robots.txt and rate limits), and write a 2-page case report: timeline, flow diagram, confidence level for each attribution, and what is still unknown. Safety: read-only RPC only, no wallet connected, no contract calls. | Python + SQL (+ Go/TS) | blockchain forensics, transaction tracing, OSINT attribution, web scraping, defensible written findings | new repo `onchain-investigations` |
 
 ---
 
