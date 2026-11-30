@@ -305,6 +305,38 @@ Aim for about **70% AI applications, 30% blockchain/fintech**.
 **Target by Dec 15:** resume A that reads as a real AI engineer, a recorded CourseMate demo with evals and a case
 study, about 30–40 tailored applications sent, and a practiced interview loop.
 
+### Open-source contributions: real users for my code (added Nov 30)
+
+**Why:** job posts keep asking for "production experience" or "something real users rely on". My roadmap projects are
+portfolio work, and CourseMate can't go to UAT students (needs approval). A pull request merged into a project thousands of
+people use is real production code, reviewed by maintainers, and it's honest to put on a resume. Open-source and public
+writing are generally treated as fine on an H-1B; freelance or volunteer work for an organization is not (check with my
+immigration attorney if unsure).
+
+**Goal:** **2–3 merged pull requests by Jan 31, 2027**, about one evening a week (2–3 hours), alongside the projects.
+
+**Where to look (matches my stack and target jobs):**
+- **AI:** the MCP Python and TypeScript SDKs and the official MCP servers repo, LangChain, LlamaIndex, pgvector-python, Ollama's Python library, FastAPI docs and examples.
+- **Blockchain:** viem, Foundry (forge-std and the Foundry Book), OpenZeppelin Contracts and its docs, go-ethereum docs.
+
+**How (each contribution):**
+1. **Find an issue:** filter the repo's issues by `good first issue`, `help wanted` or `documentation`. Pick one nobody is
+   assigned to and that was opened in the last few months. Ask Claude: "find me 5 open good-first-issues in X that fit my skills".
+2. **Claim it:** comment "I'd like to work on this. Plan: …" and wait for a maintainer to say yes. Read `CONTRIBUTING.md` first.
+3. **Do it small:** one fix, its test, and nothing else. Docs fixes, a missing test, a clearer error message and a broken
+   example are all good first PRs.
+4. **Open the PR:** follow the repo's PR template, link the issue, and answer review comments within a day or two.
+5. **Record it:** when merged, add one line to `job-search/profile/experience_years.md` (repo, PR link, what it changed) so the
+   claims check allows it on the resume.
+
+**Resume line (only after a merge):** "Open-source contributor: merged fixes to <project> (<what>), used by <N> developers."
+
+| Status | When | Task |
+|---|---|---|
+| ⬜ | Week of Dec 1 | Pick 2 target repos; read their CONTRIBUTING.md; claim the first issue. |
+| ⬜ | Dec 8 – Jan 10 | First PR opened and through review. |
+| ⬜ | Jan 11 – Jan 31 | Second and third PRs; add merged ones to the resume. |
+
 ---
 
 ## Skills in demand (updated Nov 14, 2026)
