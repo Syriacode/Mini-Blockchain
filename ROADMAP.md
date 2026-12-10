@@ -19,7 +19,9 @@ roles, and become fluent in Claude Code along the way.
 
 **Path:** Week 1 (blockchain refresh) is done. Then (Nov 9 – Dec 22, 2026): AI foundations with two AI basics
 labs, production AI and the Go ledger, then the blockchain lane, then Phase 5 (a live L2 deploy, LangGraph) and
-Phase 6 (React, Java + Spring Boot, Kafka + Redis) to close the skill gaps that job postings ask for most. (Cut on
+Phase 6 (React, Java + Spring Boot, Kafka + Redis) to close the skill gaps that job postings ask for most, then
+Phase 7 (Dec 26 – Jan 7, added Dec 10: account abstraction, DeFi + oracle security, token mechanics, a reorg-safe
+indexer, ramp compliance, on-chain monitoring) for the blockchain-job gaps. (Cut on
 Nov 26 to protect time for the job search: Rust/Solana, Angular + Vue, Kubernetes, the stablecoin ops agent and the
 full-stack capstone moved to Optional.) See "Skills in demand" below. A job track runs alongside, so
 applications start now.
@@ -227,6 +229,57 @@ New words for this phase:
 | ⬜ | Sat Dec 19 | **Payments ledger in Java + Spring Boot:** port the core of the Go ledger (accounts, double-entry transfers, idempotency keys) to Spring Boot with JPA on Postgres; write an **audit log of every request to MongoDB**; JUnit 5 + **Testcontainers** (real Postgres and Mongo in tests); compare with the Go version in the README | Java + Spring Boot + MongoDB | Spring Boot REST, JPA/transactions, document vs. relational storage | **custom subagent** that reviews Java for transaction bugs | new repo `ledger-spring` |
 | ⬜ | Mon Dec 21 | **Event-driven ledger: Kafka + Redis:** the ledger publishes `TransferCompleted` events to **Redpanda (Kafka API)**; the Go reserve service (Dec 9) consumes them; **Redis** holds idempotency keys and a rate limit; show at-least-once delivery, retries and a dead-letter topic; docker-compose for everything | Go + Java + Docker | distributed systems: events, consumers, retries, idempotency | **parallel subagents** (producer side, consumer side); `/code-review` across repos | `ledger-spring` + `payments-ledger` (branches) |
 
+### Phase 7 (Dec 26 – Jan 7): blockchain job gaps (added Dec 10 from Rawad's blockchain job search)
+
+**Overview (read this first).** On Dec 10 the job-search agent went back over **92 blockchain postings** in the tracker
+(skipped, stretched and applied ones) plus the jobs reviewed that day: BNY *Blockchain Security Engineer (Smart Contract)*,
+Flex *Stablecoin Payments*, Dragonfly *Token Engineer*, Robinhood *Web3 Backend*, Aptos *Trading Product*, Alchemy
+*Customer Product Engineer*, Morgan Stanley *Blockchain Engineer*, Fidelity *DeFi Quant*. Most skips are **years of
+experience**, which projects can't fix. The skills that projects **can** fix, and that nothing in Phases 1–6 covers yet:
+
+| Gap (times it blocked or weakened an application) | Asked by | Project below |
+|---|---|---|
+| Payments / fintech in production: on- and off-ramps, KYB/KYC, AML, sanctions screening (12) | Flex, Circle, Coinbase TRUST, BNY | 7.5 Ramp compliance service |
+| Node / indexer / infrastructure work: chain indexers, reorgs, data pipelines (12 + 6) | Robinhood Web3 Backend, Coinbase Data, Fidelity | 7.4 Reorg-safe indexer |
+| Wallets, custody, key management, MPC, account abstraction (9) | Alchemy, Wells Fargo, BNY, Anchorage | 7.1 Smart account (ERC-4337); signer service (Optional, upgraded) |
+| DeFi: DEX/AMM, oracles, flash loans, MEV (8) | BNY, Robinhood (DEX trade flows), Aptos, Fidelity | 7.2 Mini AMM + oracle attack |
+| Security review and incident response: oracle manipulation, signature misuse, monitoring, exploit analysis (7 + 2) | BNY, Rain, Morgan Stanley | 7.2, 7.6 Monitor + incident runbook |
+| Token mechanics: staking, vesting, emissions, rewards (new on Dec 10) | Dragonfly, BNY (staking) | 7.3 Vesting + staking rewards |
+
+Go, Java, Kafka, Rust, Kubernetes, React and AWS also came up; they are already in Phases 3–6, Optional, or the AWS track.
+
+Same rhythm and size cap as every phase: two days per project (Part A, Part B), **one new big idea per project**, local
+Anvil chain and Docker only, $0. If Phases 4–6 slip, these dates slip with them; don't squeeze.
+
+New words for this phase:
+- **Account abstraction (ERC-4337):** the wallet is a smart contract instead of a private key. A *bundler* sends
+  "user operations" to a shared *EntryPoint* contract; a *paymaster* can pay the gas for the user. This is how
+  "smart wallets", session keys and gasless apps work (Alchemy's Account Kit, Coinbase Smart Wallet).
+- **AMM (automated market maker):** a DEX pool that prices by a formula instead of an order book; Uniswap V2 uses
+  x · y = k. **Slippage** is the price moving because of your own trade.
+- **Oracle / TWAP:** an oracle brings a price on-chain; a TWAP (time-weighted average price) averages it over time so
+  one big trade can't fake it. **Oracle manipulation** with a **flash loan** (borrow and repay in one transaction) is
+  one of the most common DeFi exploits.
+- **MEV / front-running:** someone sees your pending transaction and puts theirs before it to profit.
+- **Vesting / emissions / staking rewards:** vesting releases tokens over time (with a cliff); emissions is the
+  schedule of new tokens; staking rewards pay holders who lock tokens, usually with a "reward per token" accumulator.
+- **Reorg:** the chain replaces its last few blocks with a different branch; an indexer that already saved the old
+  blocks must roll them back. **Confirmations** = how many blocks to wait before trusting data.
+- **On-ramp / off-ramp:** turning bank dollars into stablecoins and back. **KYB / KYC:** know your business / customer
+  (identity checks). **AML / sanctions screening:** checking names and addresses against lists such as the US
+  Treasury's **OFAC SDN list** (public and free). **Travel Rule:** sender and receiver details must travel with
+  transfers above a threshold.
+- **Incident response:** detect, contain (pause), investigate (trace the transactions), fix and write a post-mortem.
+
+| Status | When | Project | Lang | Concept | Claude Code technique | Repo |
+|---|---|---|---|---|---|---|
+| ⬜ | Sat Dec 26 | **7.1 Smart account (ERC-4337):** a minimal smart-contract wallet that validates user operations through the EntryPoint, one **session key** with a spending limit, and a **paymaster** that sponsors gas for allow-listed calls; tests on Anvil with the official EntryPoint; README compares it with the 2-of-3 multisig | Solidity | account abstraction, signatures (`validateUserOp`), gas sponsorship | **`/security-review`** on my own wallet before Part B | new repo `smart-account` |
+| ⬜ | Mon Dec 28 | **7.2 Mini AMM + oracle attack:** a constant-product pool (add/remove liquidity, swap with a fee and slippage check) and a lending contract that reads its price; Part B: a **flash-loan oracle-manipulation exploit as a test**, then the fix (TWAP + sanity bounds) and the test flips to "attack fails"; a one-page finding in audit style (exploitability, impact, fix) | Solidity | AMM math, oracles, flash loans, MEV, writing a security finding | **break-it-on-purpose tests** + the security-reviewer subagent from Timelock | new repo `mini-amm` |
+| ⬜ | Wed Dec 30 | **7.3 Vesting + staking rewards:** a vesting wallet (cliff + linear release, revocable by the admin through the Timelock) and a staking contract with a reward-per-token accumulator; Part B: a small Python notebook that models an emissions schedule and checks the contract's payouts match it; fuzz test "rewards never exceed what was funded" | Solidity + Python | token mechanics, accumulator math, invariant testing | **notebook editing** (compare the model with on-chain numbers) | new repo `vesting-staking` |
+| ⬜ | Sat Jan 2 | **7.4 Reorg-safe Transfer indexer** (promoted from Optional): a Go service that reads ERC-20 `Transfer` logs from Anvil into Postgres, waits N confirmations, **detects a reorg** (parent-hash mismatch) and rolls back, and a reconciliation report (sum of indexed transfers vs. `totalSupply`); force a reorg in a test with Anvil snapshots | Go | event logs, reorgs, idempotent ingestion, reconciliation | **parallel subagents** (ingest side, reorg side) | new repo `transfer-indexer` |
+| ⬜ | Mon Jan 4 | **7.5 Stablecoin ramp compliance service:** a business onboarding (KYB) state machine (submitted → screening → approved/held), **sanctions screening** of names and wallet addresses against a saved copy of the OFAC SDN list, Travel Rule fields above a threshold, and every decision in an audit log; approved ramps post to the Go payments ledger with idempotency keys; a held case never moves money | Go | compliance-driven money movement, state machines, audit trails | **have Claude interview me** about the compliance rules before it plans | new repo `ramp-compliance` (calls `payments-ledger`) |
+| ⬜ | Wed Jan 6 | **7.6 On-chain monitor + incident runbook:** watch my own contracts on Anvil (stablecoin, vault, AMM) for large outflows, admin-role changes and unlimited approvals; **simulate** a suspicious transaction with `eth_call` on a fork before it lands; Part B: replay the 7.2 exploit, catch it, pause the contract, and write the incident report (timeline, transactions, impact, fix) | Go or TypeScript (viem) | monitoring, transaction simulation, incident response | **hooks** (alert on a failing check), `claude -p` to draft the incident timeline | new repo `chain-monitor` |
+
 ### Optional (after the plan, only when a real job description asks for it)
 
 > **Nov 28:** the **On-chain investigation kit** (last rows) is the first optional project to bring forward if blockchain analyst / investigations roles keep appearing: it fills the two gaps in Inca Digital's Blockchain Analyst posting (proven OSINT investigations, web scraping) and reuses the JSON-RPC and SQL skills already on the map. New words: **OSINT** (open-source intelligence: finding and verifying facts from public sources), **attribution** (linking an address to a real-world person or service, with a stated confidence), **peel chain** (a laundering pattern that sends small amounts off a large balance, hop by hop), **mixer** (a service that pools funds to break the on-chain link).
@@ -242,10 +295,10 @@ New words for this phase:
 | ⬜ | **Agent approval dashboard in Angular** (+ a small **Vue** widget) (cut from Phase 6 on Nov 26): approve/reject the CourseMate agent's drafts, audit trail, Angular services + RxJS, GitHub login. Bring back first if an application needs Angular. | TypeScript + Angular (+ Vue) | Angular DI, RxJS; framework comparison | `coursemate` (folder `admin/`) |
 | ⬜ | **Full-stack capstone** (cut from Phase 6 on Nov 26): one README and a 3-minute demo of React app → API → ledger → events → reserve service | all | presenting a full-stack system end to end | — |
 | ⬜ | Merkle airdrop | Solidity + TS | Merkle proofs | |
-| ⬜ | Reserve service, Transfer event indexer (optional) | Go | event logs, indexing, reorgs | |
+| ↗ moved | Transfer event indexer: moved to Phase 7 (Jan 2, reorg-safe indexer) | Go | event logs, indexing, reorgs | |
 | ⬜ | Mini dApp front end | TypeScript | wallet connection | |
 | ⬜ | Tokenized treasury fund + client brief | Solidity + Markdown | tokenization, compliance | |
-| ⬜ | Transaction signer service | Go | key management, custody | |
+| ⬜ | **Transaction signer service + MPC** (upgraded Dec 10: custody and MPC came up in 9 blockchain postings, e.g. Wells Fargo, BNY, Anchorage): a Go service that signs only allow-listed transactions with a key from an encrypted keystore, then a **2-of-3 threshold signature (MPC)** with an open-source library so no single machine holds the whole key; policy checks and an audit log. Bring forward first if custody/wallet-infrastructure jobs keep showing up. | Go | key management, custody, MPC / threshold signatures | |
 | ⬜ | Multi-brand stablecoin factory | Solidity | CREATE2, minimal proxies | |
 | ⬜ | Rust Merkle crate (after the Phase 5 Solana project) | Rust | Rust ownership | |
 | ⬜ | **On-chain investigation kit + case report** (expanded Nov 28 for blockchain analyst / investigations roles such as Inca Digital, TRM Labs, Chainalysis, Elliptic): **Part A — trace:** pick one well-documented public exploit or scam; pull its ERC-20 transfers and native transfers with `eth_getLogs` (reuse the Go/TypeScript JSON-RPC skills) into Postgres; build a fund-flow graph in Python (networkx), follow funds through DEX swaps and a bridge, and flag peel chains, mixers and exchange deposit addresses. **Part B — attribute and report:** add labels from public sources (ENS names, block-explorer labels, the project's own post-mortem), write a small, polite web scraper for one public label source (respects robots.txt and rate limits), and write a 2-page case report: timeline, flow diagram, confidence level for each attribution, and what is still unknown. Safety: read-only RPC only, no wallet connected, no contract calls. | Python + SQL (+ Go/TS) | blockchain forensics, transaction tracing, OSINT attribution, web scraping, defensible written findings | new repo `onchain-investigations` |
@@ -341,6 +394,12 @@ immigration attorney if unsure).
 
 ## Skills in demand (updated Nov 14, 2026)
 
+**Dec 10 update (blockchain lane, 92 blockchain postings in the job tracker + 25 reviewed that day).** Most blockchain
+skips are years of experience (36). Of the skill gaps, Go (12), payments/fintech in production (12), node/indexer
+infrastructure (12), custody/key management/MPC (9), DeFi (8), security review (7), Java (7) and production cloud (7)
+lead. Phase 7 adds the ones no earlier phase covers: account abstraction, DeFi + oracle security, token mechanics, a
+reorg-safe indexer, ramp compliance and on-chain monitoring; MPC goes into the upgraded signer service (Optional).
+
 **Nov 22 update (from Rawad's own job search: 120 postings read, 206 skip notes).** The skills that most often blocked an
 application: AI agents in production (17 skips; covered by Phases 2–3), AWS / cloud (17; Dec 3 project + AWS cert track),
 Go at expert level (15; ledger and reserve service), Kubernetes (13; Optional since Nov 26), React / front-end framework (9; Phase 6),
@@ -388,7 +447,14 @@ Added from job descriptions on 2026-11-02. When a project is ✅, add it to the 
 | Go backend services, distributed systems | Coinbase (Stablecoins, Payments, Blockchain Network, Data Foundations), Anchorage, Robinhood | Chain reader ✅, Payments ledger, Reserve service, Indexer (optional) |
 | Payments correctness (ledgers, idempotency) | Coinbase Payments Platform, Mastercard | Payments ledger API |
 | Infrastructure as Code (Terraform), Docker, cloud | Coinbase Data Foundations, Anchorage | Ship CourseMate (Terraform + Docker), Payments ledger |
-| Indexing onchain data, event logs, reorgs | Coinbase Data Foundations / Blockchain Network | Reserve service, Transfer event indexer (optional) |
+| Indexing onchain data, event logs, reorgs | Coinbase Data Foundations / Blockchain Network, Robinhood Web3 Backend | Reserve service, Reorg-safe indexer (Phase 7.4) |
+| Account abstraction, smart wallets, session keys, paymasters | Alchemy (Account Kit, Customer Product Engineer), Coinbase Smart Wallet | Smart account (Phase 7.1) |
+| DeFi: AMM/DEX, oracles, flash loans, MEV | BNY Blockchain Security Engineer, Robinhood Web3 Backend, Aptos Trading, Fidelity DeFi | Mini AMM + oracle attack (Phase 7.2) |
+| Smart contract security review: exploitability, impact, remediation write-ups | BNY, Rain, Goldman blockchain audit | Security day (Dec 11), Mini AMM finding (7.2) |
+| Token mechanics: vesting, staking, emissions, rewards | Dragonfly Token Engineer, BNY (staking) | Vesting + staking rewards (Phase 7.3) |
+| On/off-ramps, KYB/KYC, AML, sanctions screening, Travel Rule | Flex Stablecoin Payments, Circle, Coinbase TRUST | Ramp compliance service (Phase 7.5) |
+| Monitoring, transaction simulation, incident response | BNY, Rain, Morgan Stanley | On-chain monitor + incident runbook (Phase 7.6) |
+| Custody, key management, MPC | Wells Fargo, BNY, Anchorage | Signer service + MPC (Optional, upgraded Dec 10) |
 | Python / TypeScript, APIs, explaining tech to customers | Alchemy Solutions, PwC | Token balance script, Forward-deployed sprint, teaching record |
 | Rust, cryptography | Chainlink Product Security | Rust Merkle crate (optional), Permit (EIP-712 signatures) |
 | Blockchain forensics, fund-flow tracing, client reports | FTI Consulting | Fund-flow tracer (optional), Security day audit report |
