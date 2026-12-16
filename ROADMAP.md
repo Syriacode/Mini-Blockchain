@@ -188,7 +188,7 @@ so the plan ends Dec 22 instead of Jan 4. The cut ones keep their full descripti
 
 | Status | When | Project | Lang | Concept | Claude Code technique | Repo |
 |---|---|---|---|---|---|---|
-| ⬜ | Mon Dec 7 | **Permit + yield vault** (merged Nov 26): an ERC-4626 vault whose deposits use gasless approvals (EIP-2612 permit) | Solidity | signatures, EIP-712, replay protection; share accounting, rounding attacks | debugging: `-vvvv` traces; **context**: `/context`, `/compact`, `/clear` | |
+| ✅ | Mon Dec 7 | **Permit + yield vault** (merged Nov 26): an ERC-4626 vault whose deposits use gasless approvals (EIP-2612 permit) | Solidity | signatures, EIP-712, replay protection; share accounting, rounding attacks | debugging: `-vvvv` traces; **context**: `/context`, `/compact`, `/clear` |  [permit-yield-vault](https://github.com/Syriacode/permit-yield-vault) (done Dec 15: TestUSD with EIP-2612 permit and an OpenZeppelin ERC-4626 `YieldVault` with decimals offset 6; `depositWithPermit()` typed by hand (permit owner is `msg.sender`, `try`/`catch` against front-running); 20 tests: the paper share numbers, a rounding fuzz test, the inflation attack run on vaults with offset 0 and 6, EIP-712 digests built and signed by hand with replay tests (nonce, value, signer, deadline, chain id), and the front-run and stolen-signature cases; traces read with `-vvvv`; README with the numbers and INTERVIEW Q1–Q5. To do: the repo has no `.github/workflows/ci.yml` (`/new-project`'s template didn't land; `foundry.toml` was added at the end), so add the kit's Solidity CI file and check it runs green) |
 | ⬜ | Wed Dec 9 | Stablecoin reserve service: watch mint/burn events, reconcile supply vs. reserves, alert on drift | Go | proof of reserves, reconciliation | **parallel subagents** (one per component) | |
 | ⬜ | Fri Dec 11 | Security day: break it, fix it (2 vulnerable contracts) + Slither/Aderyn on all my contracts + a short audit report | Solidity + Markdown | real attack types, automated auditing | **parallel sessions** (worktrees), `claude -p` | |
 
@@ -602,3 +602,9 @@ AI engineer or forward deployed engineer job descriptions). None of these depend
     the CourseMate plan caught unencrypted RDS storage: that's the next rule). For the cloud: Claude writes the
     files, you run the commands that change the world; deny `terraform apply`, `destroy` and `aws` to Claude, keep
     cloud keys where it can't read them, budget first, destroy last. (Phase 3 Thu)
+26. **Debug from the trace, and spend context on purpose.** When a test fails, run just that test with
+    `--mt <name> -vvvv` and find the first `← [Revert]` (or the one wrong value, like `shares: 0`) before you ask
+    Claude anything; then ask "which line in this trace explains it?" instead of "why does it fail?". Traces are big:
+    use `-vvv` (failing tests only) when you don't need every test's tree, check `/context` after a long one,
+    `/compact <what to keep>` when you continue the same task, and `/clear` plus `@` files when you start a new one.
+    (Phase 4 Mon)
