@@ -200,7 +200,7 @@ so the plan ends Dec 22 instead of Jan 4. The cut ones keep their full descripti
 
 | Status | When | Project | Lang | Concept | Claude Code technique | Repo |
 |---|---|---|---|---|---|---|
-| ⬜ | Sun Dec 13 | **Live L2 deploy:** deploy and verify PlayToken and the upgradeable stablecoin (proxy + implementation) on Base Sepolia with a fresh test wallet, then do one upgrade on-chain; record addresses and Basescan links in the READMEs | Solidity | real deployment, verification, proxy upgrades on a live chain | secrets safety again: keystore in a separate shell, deny rules | `base-sepolia-token`, `upgradeable-stablecoin` |
+| ✅ | Sun Dec 13 (done Dec 22) | **Live L2 deploy:** deploy and verify PlayToken and the upgradeable stablecoin (proxy + implementation) on Base Sepolia with a fresh test wallet, then do one upgrade on-chain; record addresses and Basescan links in the READMEs | Solidity | real deployment, verification, proxy upgrades on a live chain | secrets safety again: keystore in a separate shell, deny rules | [upgradeable-stablecoin](https://github.com/Syriacode/upgradeable-stablecoin) (proxy `0x3532…f291` on Base Sepolia, upgraded V1 → V2 on-chain with a script that checks its own result, $250 supply kept, 22 tests; to do: a README note on the accidental second deploy `0x37b6…1907`), [base-sepolia-token](https://github.com/Syriacode/base-sepolia-token) (PlayToken `0xc170…3162` deployed and claimed; to do: push the Step 1 record: broadcast JSON, README Deployment section, `.lock` ignore) |
 | ⬜ | Tue Dec 15 | **LangGraph:** rebuild the CourseMate agent as a LangGraph graph (state, retries, a human-approval interrupt) and compare it with the Agent SDK version on the same agent evals | Python | agent frameworks, stateful orchestration | **parallel subagents** (one per version) | `coursemate` (branch) |
 
 ### Phase 6 (Dec 17–22): full-stack and enterprise-backend gaps (added Nov 22 from job-posting data; cut Nov 26)
@@ -623,3 +623,10 @@ AI engineer or forward deployed engineer job descriptions). None of these depend
     parallel reviewer on inputs you can't check, run it once on an input whose answers you already know. And
     check that every input actually got scanned: a misspelled repo name or an empty folder is skipped without a sound.
     (Phase 4 Fri)
+29. **Let Claude prepare and simulate; you sign. Make the dry run your gate.** For anything irreversible on a chain,
+    Claude writes the script, its test and the dry-run command, and runs the dry run with `--sender` only, against the
+    live chain's real state. You run the same command in a terminal Claude can't see, adding only `--account` and
+    `--broadcast`. Make the script check its own result with `require`s, because a failed check stops the whole
+    broadcast. Copy addresses only after `ONCHAIN EXECUTION COMPLETE`, and check them with `cast code` and
+    `cast nonce`: printed addresses are predictions until then. Where a human always signs, deny broadcast commands
+    instead of asking. (Phase 5)
